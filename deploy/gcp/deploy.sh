@@ -15,6 +15,7 @@ MIN_INSTANCES="${MIN_INSTANCES:-1}"       # 1 = no cold start during a demo (sma
 SA_NAME="venvyora-api"
 SA="$SA_NAME@$PROJECT.iam.gserviceaccount.com"
 FIREBASE="npx --yes firebase-tools@latest"
+FIREBASE_ACCOUNT="${FIREBASE_ACCOUNT:-}"     # which signed-in Firebase account to use (see: npx firebase-tools login:list)
 
 cd "$(dirname "$0")/../.."
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
@@ -66,8 +67,8 @@ npm --prefix client ci --silent
 VITE_API_URL="$API_URL" npm --prefix client run build
 
 say "6/7 Deploy the web app to Firebase Hosting"
-$FIREBASE projects:addfirebase "$PROJECT" >/dev/null 2>&1 || true   # once per project; fails harmlessly if already added
-$FIREBASE deploy --only hosting --project "$PROJECT" --non-interactive
+$FIREBASE projects:addfirebase "$PROJECT" ${FIREBASE_ACCOUNT:+--account "$FIREBASE_ACCOUNT"} >/dev/null 2>&1 || true   # once per project; fails harmlessly if already added
+$FIREBASE deploy --only hosting --project "$PROJECT" --non-interactive ${FIREBASE_ACCOUNT:+--account "$FIREBASE_ACCOUNT"}
 SITE="https://$PROJECT.web.app"
 
 say "7/7 Allow the site to call the API (CORS)"
