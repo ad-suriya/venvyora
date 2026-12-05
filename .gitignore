@@ -15,3 +15,6 @@ ios/
 .installed
 *.pyc
 .pytest_cache/
+
+# Firebase Hosting deploy cache
+.firebase/
