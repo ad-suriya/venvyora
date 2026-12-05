@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
-# Deploys Venvyora to Google Cloud: the API on Cloud Run, the web app on Firebase Hosting.
+# Deploys Venvyora to Google Cloud Run: the API (venvyora-api) and the web app (venvyora-web, nginx serving the build).
 #
 #   ./deploy/gcp/deploy.sh            # from the repo root, on the branch you want live (main)
 #
-# Needs: gcloud signed in with an account that is Owner or Editor on $PROJECT, billing on the project,
-# and `npx firebase-tools login` once. Safe to re-run: every step skips what already exists.
+# Needs: gcloud signed in with an account that is Owner or Editor on $PROJECT, and billing on the project.
+# Safe to re-run: every step skips what already exists.
 # Secrets are read from server/.env on this machine and stored in Secret Manager; they never go in git.
 set -euo pipefail
 
 PROJECT="${PROJECT:-venvyor}"
 REGION="${REGION:-asia-south1}"           # Mumbai, same region as Vertex AI
 SERVICE="${SERVICE:-venvyora-api}"
+WEB_SERVICE="${WEB_SERVICE:-venvyora-web}"
 MIN_INSTANCES="${MIN_INSTANCES:-1}"       # 1 = no cold start during a demo (small always-on cost); 0 = free when idle
 SA_NAME="venvyora-api"
 SA="$SA_NAME@$PROJECT.iam.gserviceaccount.com"
-FIREBASE="npx --yes firebase-tools@latest"
-FIREBASE_ACCOUNT="${FIREBASE_ACCOUNT:-}"     # which signed-in Firebase account to use (see: npx firebase-tools login:list)
 
 cd "$(dirname "$0")/../.."
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
@@ -27,7 +26,7 @@ gcloud projects describe "$PROJECT" --format='value(projectId)' >/dev/null \
 
 say "1/7 Enable APIs"
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
-  aiplatform.googleapis.com secretmanager.googleapis.com firebasehosting.googleapis.com --project "$PROJECT"
+  aiplatform.googleapis.com secretmanager.googleapis.com --project "$PROJECT"
 
 say "2/7 Service account for the API (Vertex AI User + Secret Accessor)"
 gcloud iam service-accounts describe "$SA" --project "$PROJECT" >/dev/null 2>&1 \
@@ -66,14 +65,18 @@ say "5/7 Build the web app against the API"
 npm --prefix client ci --silent
 VITE_API_URL="$API_URL" npm --prefix client run build
 
-say "6/7 Deploy the web app to Firebase Hosting"
-$FIREBASE projects:addfirebase "$PROJECT" ${FIREBASE_ACCOUNT:+--account "$FIREBASE_ACCOUNT"} >/dev/null 2>&1 || true   # once per project; fails harmlessly if already added
-$FIREBASE deploy --only hosting --project "$PROJECT" --non-interactive ${FIREBASE_ACCOUNT:+--account "$FIREBASE_ACCOUNT"}
-SITE="https://$PROJECT.web.app"
+say "6/7 Deploy the web app to Cloud Run (nginx serving client/dist)"
+WEB_CTX="$(mktemp -d)"
+trap 'rm -rf "$WEB_CTX"' EXIT
+cp deploy/gcp/web/Dockerfile deploy/gcp/web/nginx.conf "$WEB_CTX"/
+cp -R client/dist "$WEB_CTX"/dist
+gcloud run deploy "$WEB_SERVICE" --source "$WEB_CTX" --region "$REGION" --project "$PROJECT" \
+  --allow-unauthenticated --memory 256Mi --min-instances 0 --max-instances 3 --quiet
+SITE="$(gcloud run services describe "$WEB_SERVICE" --region "$REGION" --project "$PROJECT" --format 'value(status.url)')"
 
 say "7/7 Allow the site to call the API (CORS)"
 gcloud run services update "$SERVICE" --region "$REGION" --project "$PROJECT" --quiet \
-  --update-env-vars "^@^CLIENT_ORIGIN=$SITE,https://$PROJECT.firebaseapp.com,http://localhost:5173"
+  --update-env-vars "^@^CLIENT_ORIGIN=$SITE,http://localhost:5173"
 
 say "Done"
 echo "  Site: $SITE"
