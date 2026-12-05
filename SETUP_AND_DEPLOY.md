@@ -85,3 +85,19 @@ one person merges. Pull `main` before starting anything new. Don't share one bra
 
 Sample data: `ml-service/scripts/generate_transactions.py` (`--months`, `--seed`, `--out`).
 It writes the statement plus `*_answers.csv` listing the 10 planted anomalies, so you can show the detector catches all of them.
+
+## D. Deploy on Google Cloud (Cloud Run + Firebase Hosting)
+
+API on Cloud Run (`venvyora-api`, Mumbai), web app on Firebase Hosting (`https://venvyor.web.app`), both in the `venvyor` project.
+
+1. One-time: `gcloud auth login` with an account that is **Owner or Editor on `venvyor`**, billing on the project,
+   and `npx firebase-tools login` with the same account.
+2. On the branch you want live (`main`), with `server/.env` filled: `./deploy/gcp/deploy.sh`
+   It enables the APIs, creates the `venvyora-api` service account (Vertex AI User, Secret Accessor), copies the keys in
+   `server/.env` to Secret Manager, deploys the API, builds the web app against it, deploys it, and sets `CLIENT_ORIGIN`.
+   Re-run it to redeploy. `MIN_INSTANCES=0 ./deploy/gcp/deploy.sh` turns off the always-warm instance (free when idle,
+   about 5 to 10 seconds of cold start).
+3. Plain settings (AI routes, region) are in `deploy/gcp/env.yaml`. Secrets never go in git.
+4. Do not proxy `/api` through Firebase Hosting rewrites: they cut requests at 60 seconds, and the buyer panel and
+   council can take minutes. The web app calls the Cloud Run URL directly (`VITE_API_URL`).
+5. With no `SUPABASE_*` keys in `server/.env` the hosted app runs in demo mode (sign-in and data stay in the browser).

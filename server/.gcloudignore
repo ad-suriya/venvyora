@@ -1,0 +1,7 @@
+# Files Cloud Run's source build never uploads.
+.env
+.env.*
+!.env.example
+node_modules/
+test/
+*.log
