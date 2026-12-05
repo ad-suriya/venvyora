@@ -5,8 +5,8 @@ import { useVenture, pct } from '@/lib/venture.jsx'
 import { buyerPanel, modelContext, modelTemplate } from '../model-api/api.js'
 import { AI_PANEL_NOTE_PREFIX, aiPanelNote } from '../model-api/adapters.js'
 
-/** Off until server/src/features/model/audiences/*.json carry sourced figures; the server skips the panel until then anyway. */
-const AUDIENCES_SOURCED = false
+/** On: server/src/features/model/audiences/*.json carry sourced figures (kitchen 4/4, d2c 2/3, saas 2/3); unsourced profiles are skipped by the server. */
+const AUDIENCES_SOURCED = true
 
 const rupee = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`
 
