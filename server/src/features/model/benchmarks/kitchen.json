@@ -13,7 +13,19 @@
       "reliability": "Medium (POS vendor, 1 lakh+ outlets)",
       "url": "https://blog.petpooja.com/free-tools/cloud-kitchen-profitability-calculator-free/",
       "checked": "2026-12-05",
-      "note": "Swiggy and Zomato charge 18% to 30% per order, plus 18% GST on the commission. Quoted more? Type your own rate."
+      "note": "Swiggy and Zomato charge 18% to 30% per order, plus 18% GST on the commission. Quoted more? Type your own rate.",
+      "channel": "aggregator",
+      "direct": {
+        "low": 0,
+        "high": 0.025,
+        "strict": true,
+        "unit": "fraction of payment value",
+        "source": "Razorpay, cheapest payment gateway for a D2C brand in India",
+        "reliability": "High (published rate cards)",
+        "url": "https://razorpay.com/blog/cheapest-payment-gateway-for-a-d2c-brand-in-india/",
+        "checked": "2026-12-05",
+        "note": "Sold direct (WhatsApp, phone, own site), there is no aggregator commission: only payment fees. UPI has no fee in India; cards and wallets run 1.6% to 2.5%."
+      }
     },
     "startupCost": {
       "low": 1000000,

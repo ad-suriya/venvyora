@@ -132,7 +132,7 @@ test('numbers the agent invented come back as warnings', async () => {
   const bad = { ...GOOD.executioner, finding: 'The market is 7,00,000 people.' }
   const { meta } = await callAgent(executioner, ctx(), { complete: fake({ executioner: bad }) })
   assert.ok(meta.warnings.some((w) => w.startsWith('700000')))
-  assert.equal(meta.prompt_version, 'model-v2.2')
+  assert.equal(meta.prompt_version, 'model-v2.3')
 })
 
 // ── the four council agents ─────────────────────────────────────────────────────────────────────────
@@ -496,9 +496,12 @@ test('build fallback: the sample model, every value tagged sample unless it is t
 
 test('build fallback warns when the founder price is far from the price the sample costs were set for', () => {
   const far = buildFallback({ idea: 'Tiffin subscription for students near Anna University', template: 'kitchen', price: 2500 }, 'n')
-  assert.equal(far.caveats.length, 2)
+  // sample caveat, price mismatch, and (the idea does not say how it sells) the aggregator-fee caveat from units.js
+  assert.equal(far.caveats.length, 3)
   assert.match(far.caveats[1], /₹2,500.*₹229/)
-  assert.equal(buildFallback({ idea: 'Millet bowls for office workers in OMR', template: 'kitchen', price: 249 }, 'n').caveats.length, 1)
+  assert.match(far.caveats[2], /Swiggy or Zomato/)
+  assert.equal(buildFallback({ idea: 'Millet bowls for office workers in OMR', template: 'kitchen', price: 249 }, 'n').caveats.length, 2)
+  assert.equal(buildFallback({ idea: 'Millet bowls for office workers in OMR, on Swiggy', template: 'kitchen', price: 249 }, 'n').caveats.length, 1)
 })
 
 test('build fallback keeps the sample price when the founder gave none', () => {

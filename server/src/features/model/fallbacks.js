@@ -14,6 +14,7 @@
 import { readFileSync } from 'node:fs'
 import { getRoute } from '../../lib/llm.js'
 import { benchmarkFor, TEMPLATES } from './benchmarks.js'
+import { packForIdea } from './units.js'
 import { founderBlocks, founderPriceAssumption, rankTargets } from './agents.js'
 import { capVerdict } from './committee.js'
 import { judgeIndependence } from './model-metadata.js'
@@ -89,7 +90,8 @@ function priceMismatch(price, sample) {
  */
 export function buildFallback(request, note) {
   const sample = sampleFor(request.template)
-  const pack = benchmarkFor(request.template)
+  // the fee band follows how the founder says they sell (units.js)
+  const { pack, caveat: channelCaveat } = packForIdea(benchmarkFor(request.template), request.idea)
   const founder = founderPriceAssumption(request)
   const assumptions = sample.assumptions.map((s) => {
     if (s.key === 'price' && founder) return founder
@@ -114,6 +116,7 @@ export function buildFallback(request, note) {
     caveats: [
       `These are sample figures from a ${sample.name.toLowerCase()}, not estimates for your idea. Replace each one before trusting the result.`,
       ...priceMismatch(request.price, sample),
+      ...(channelCaveat ? [channelCaveat] : []),
     ],
     status: 'fallback',
     mode: 'fallback',

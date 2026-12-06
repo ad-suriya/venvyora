@@ -16,6 +16,7 @@
  */
 import { buildOut, committeeOut, customerOut, executionerOut, experimentsOut, positioningOut, pricingOut } from './schemas.js'
 import { AgentError, clamp, founderPrice, round, safeKey, str } from './validate.js'
+import { oneUnit, packForIdea } from './units.js'
 import { LIMITS, benchmarkFor } from './benchmarks.js'
 import { statedAssumption, verifyStated } from './stated.js'
 import { capVerdict } from './committee.js'
@@ -172,9 +173,10 @@ export const builder = {
   maxTokens: 1800,
   schema: buildOut,
   system: BUILDER,
-  input: (req) => ({ idea: req.idea, city: req.city, business_type: req.template, price_inr: req.price ?? null, capital_inr: req.capital ?? null, marketing_inr_per_month: req.marketing ?? null, team_size: req.team ?? null, benchmarks: benchmarkFor(req.template) }),
+  input: (req) => ({ idea: req.idea, city: req.city, business_type: req.template, price_inr: req.price ?? null, capital_inr: req.capital ?? null, marketing_inr_per_month: req.marketing ?? null, team_size: req.team ?? null, benchmarks: packForIdea(benchmarkFor(req.template), req.idea).pack }),
   normalize(o, req) {
-    const pack = benchmarkFor(req.template)
+    // the fee band follows how the founder says they sell (aggregator, direct or not said): units.js
+    const { pack, caveat: channelCaveat } = packForIdea(benchmarkFor(req.template), req.idea)
     const seen = new Set()
     const founder = founderPriceAssumption(req)
     const assumptions = o.assumptions
@@ -192,6 +194,8 @@ export const builder = {
       if (i >= 0) assumptions[i] = statedAssumption(f)
       else { assumptions.push(statedAssumption(f)); seen.add(f.key) }
     }
+    // price, purchases, capacity and cost in one unit (a monthly subscription is one purchase a month): units.js
+    const sheet = oneUnit(assumptions, { unit: o.unit, idea: req.idea })
     const blocks = founderBlocks(req)
     const said = Object.fromEntries(facts.map((f) => [f.key, f.value]))
     if (!blocks.capital && said.capital) blocks.capital = { founderCash: said.capital, source: 'your_input' }
@@ -200,11 +204,15 @@ export const builder = {
       name: o.name,
       oneLiner: o.oneLiner,
       unit: o.unit,
-      assumptions,
+      assumptions: sheet,
       missing: Object.keys(LIMITS).filter((k) => !seen.has(k)), // the client keeps its own default for these
       ...blocks,
       competitors: o.competitors.map((c) => ({ ...c, source: 'ai_guess', confirm: true })),
-      caveats: dropped ? [...o.caveats, `${dropped} number${dropped > 1 ? 's' : ''} the AI said you wrote ${dropped > 1 ? 'were' : 'was'} not in your text, so ${dropped > 1 ? 'they were' : 'it was'} ignored.`] : o.caveats,
+      caveats: [
+        ...o.caveats,
+        ...(dropped ? [`${dropped} number${dropped > 1 ? 's' : ''} the AI said you wrote ${dropped > 1 ? 'were' : 'was'} not in your text, so ${dropped > 1 ? 'they were' : 'it was'} ignored.`] : []),
+        ...(channelCaveat ? [channelCaveat] : []),
+      ],
       stated: facts,
     }
   },
