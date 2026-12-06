@@ -18,7 +18,19 @@ SA="$SA_NAME@$PROJECT.iam.gserviceaccount.com"
 
 cd "$(dirname "$0")/../.."
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
-envval() { grep -E "^$1=" server/.env 2>/dev/null | head -1 | cut -d= -f2- || true; }
+# Reads KEY from an .env file the way dotenv does: strips surrounding quotes, a trailing "# comment",
+# whitespace and \r. A plain `cut` would store "key   # note" in Secret Manager and every call would fail auth.
+envval() {
+  local file="${2:-server/.env}" v
+  v="$(grep -E "^$1=" "$file" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '\r')" || true
+  v="$(printf '%s' "$v" | sed -E 's/^[[:space:]]+//')"
+  case "$v" in
+    \"*) v="${v#\"}"; v="${v%%\"*}" ;;
+    \'*) v="${v#\'}"; v="${v%%\'*}" ;;
+    *)   v="$(printf '%s' "$v" | sed -E 's/^#.*$//; s/[[:space:]]+#.*$//; s/[[:space:]]+$//')" ;;
+  esac
+  printf '%s' "$v"
+}
 
 say "Project $PROJECT, region $REGION, branch $(git rev-parse --abbrev-ref HEAD) @ $(git rev-parse --short HEAD)"
 gcloud projects describe "$PROJECT" --format='value(projectId)' >/dev/null \
@@ -40,7 +52,8 @@ done
 
 say "3/7 Secrets from server/.env -> Secret Manager"
 SECRETS=()
-for name in VERTEX_API_KEY GEMINI_API_KEY GROQ_API_KEY SUPABASE_URL SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY; do
+for name in VERTEX_API_KEY GEMINI_API_KEY GROQ_API_KEY OPENROUTER_API_KEY OPENAI_API_KEY ANTHROPIC_API_KEY \
+            SUPABASE_URL SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY; do
   val="$(envval "$name")"
   [ -z "$val" ] && continue
   gcloud secrets describe "$name" --project "$PROJECT" >/dev/null 2>&1 \
@@ -62,6 +75,10 @@ echo "  API: $API_URL"
 curl -fsS "$API_URL/api/health" && echo
 
 say "5/7 Build the web app against the API"
+# Vite bakes client/.env into the bundle; without these two the hosted site silently runs in browser-only demo mode.
+for name in VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY; do
+  [ -n "$(envval "$name" client/.env)" ] || echo "  WARNING: $name is empty in client/.env, so the site will run in demo mode (no Supabase)"
+done
 npm --prefix client ci --silent
 VITE_API_URL="$API_URL" npm --prefix client run build
 
