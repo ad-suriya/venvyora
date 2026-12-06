@@ -30,8 +30,8 @@ function Row({ state, title, detail, fix }) {
 
 const KEYS = [
   ['Supabase', 'https://supabase.com/dashboard', 'Project Settings → API: URL, anon key, service_role key'],
-  ['Groq', 'https://console.groq.com/keys', 'Free, very fast — chat and categorising'],
-  ['Google AI Studio (Gemini)', 'https://aistudio.google.com/apikey', 'Free tier — JSON tasks and the receipt scanner'],
+  ['Groq', 'https://console.groq.com/keys', 'Free, very fast — quick tasks and AI backup'],
+  ['Google AI Studio (Gemini)', 'https://aistudio.google.com/apikey', 'Free tier — AI Council, idea drafts and buyer panel'],
 ]
 
 export default function Status() {
@@ -81,7 +81,7 @@ export default function Status() {
             fix="Add SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY to server/.env, and run supabase/schema.sql once." />
           <Row state={s.ai} title="AI providers" detail={enabled.length ? `Enabled: ${enabled.join(', ')}` : 'No keys found'}
             fix="Add GROQ_API_KEY and GEMINI_API_KEY to server/.env and restart the server. Both have free tiers." />
-          <Row state={s.ml} title="ML service (FastAPI, port 8000)" detail={s.ml === 'ok' ? 'Reachable' : 'Imports still work in the browser, with rules only'}
+          <Row state={s.ml} title="ML service (FastAPI, port 8000)" detail={s.ml === 'ok' ? 'Reachable' : 'The simulation works without it, in your browser'}
             fix="Run setup.bat once, then npm run dev — it starts the ML service too." />
           <Row state={results ? 'ok' : 'off'} title="Simulation engine" detail={results ? `${engineV2On() ? 'In-browser engine v2 (flag on; localStorage vy.engine = v2)' : 'In-browser engine v1 (set localStorage vy.engine to v2 to try the new engine)'} · ${results.mc.runs.toLocaleString('en-IN')} runs · ${ventures.length} idea${ventures.length > 1 ? 's' : ''} saved in this browser` : 'Not running'} fix="Open New idea and pick a sample startup." />
         </ul>
