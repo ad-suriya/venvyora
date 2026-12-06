@@ -1,5 +1,9 @@
 # ✦ Venvyora — Team Midnight Syntax
 
+> **Winner: 1st prize at Clash of Commits.**
+
+**Live:** [venvyora.vercel.app](https://venvyora.vercel.app) (demo account `demo` / `demo123`, one click on the sign-in page)
+
 **AI-powered startup validation and market simulation** (FinTech & Business Innovation track, PS3).
 A founder describes an idea; the AI drafts an assumption sheet where every number is a range with a source;
 a deterministic engine runs 2,000 simulated futures over 36 months; the app shows survival, break-even,
@@ -16,7 +20,7 @@ Full product and build plan: [`docs/Venvyora_PS3_Product_and_Build_Plan_v2.pdf`]
 
 ## User flow
 
-1. **Describe the idea** (or open a sample: millet-bowl cloud kitchen, Chennai · natural-skincare D2C, Bengaluru · clinic-scheduling SaaS, Coimbatore).
+1. **Describe the idea** (or open a sample: millet-bowl cloud kitchen, Chennai · natural-skincare D2C, Bengaluru · clinic-scheduling SaaS, Coimbatore · 10-minute grocery delivery, Madurai, which survives in 0% of futures).
 2. **AI drafts the assumption sheet, then shows "Here's what I understood".** Price, CAC, churn, market size, unit cost, capacity, fixed costs and more, each as a low / likely / high range tagged with its source. Every number the founder wrote is shown with their own words (checked word for word in code), benchmark values carry a source link, and at most two questions ask for numbers only the founder knows.
 3. **Review and edit** every range. Nothing reaches the engine without passing through this sheet.
 4. **Simulate.** 2,000 futures × 36 months gives survival %, a cash fan chart, break-even and best / realistic / worst cases.
