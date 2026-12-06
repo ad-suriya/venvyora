@@ -20,6 +20,7 @@ export default function Council() {
   const { venture, results, update } = useVenture()
   const nav = useNavigate()
   const [live, setLive] = useState(null)
+  const [convened, setConvened] = useState(false) // analyst, committee and decision report cards stay hidden until the founder convenes
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const [report, setReport] = useState(null) // { data, withAgents } from the final decision engine
@@ -27,7 +28,7 @@ export default function Council() {
   const extras = useMemo(() => (venture ? { strategies: compareStrategies(venture), failures: failureAnalysis(venture) } : null),
     [venture?.assumptions, venture?.levers, venture?.shocks]) // eslint-disable-line react-hooks/exhaustive-deps
   const cached = useMemo(() => (venture && results && extras ? councilFromFigures(venture, results, extras) : null), [venture, results, extras])
-  useEffect(() => { setLive(null); setNote('') }, [venture?.id])
+  useEffect(() => { setLive(null); setConvened(false); setNote('') }, [venture?.id])
   // the final decision from the simulation and the code checks alone; refreshed (debounced) as the founder changes the model
   useEffect(() => {
     if (!venture || !results || !extras) return undefined
@@ -64,8 +65,9 @@ export default function Council() {
       setReport({ data: res.report, withAgents: true })
       setNote(`${n.analysts} of 4 analysts${n.judge ? ' and the committee' : ''} answered. Every figure comes from the simulation.${res.notes?.length ? ` ${res.notes.join(' ')}` : ''}`)
     } catch {
-      setNote('AI not available — showing the council written from the simulation figures.')
+      setNote(live ? 'AI not available. Still showing the last council; try again.' : 'AI not available. The cards below are written from the simulation figures, not by AI.')
     }
+    setConvened(true)
     setBusy(false)
   }
 
@@ -81,7 +83,7 @@ export default function Council() {
           <p className="mt-3 max-w-[54ch] text-[14px] text-white/65">Four analysts attack the idea from different sides and the investment committee votes. One decision comes out, and it can never be more optimistic than what the {results.mc.runs.toLocaleString('en-IN')} simulated futures support.</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Button variant="invert" onClick={convene} disabled={busy}>{busy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />} {live ? 'Convene again' : 'Convene with AI'}</Button>
-            <span className="text-[12px] text-white/45">{note || (venture.sample ? 'Cached for the sample — instant, no API call.' : 'Written from the simulation until you convene with AI.')}</span>
+            <span className="text-[12px] text-white/45">{note || 'The analysts, the committee and the full decision report appear after you convene.'}</span>
           </div>
         </div>
         <div className="self-center rounded-[18px] bg-white/[.06] p-5">
@@ -91,7 +93,7 @@ export default function Council() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      {convened && <div className="grid gap-4 lg:grid-cols-2">
         {ANALYSTS.map((a) => {
           const s = council.analysts[a.id]
           const Icon = a.icon
@@ -135,9 +137,9 @@ export default function Council() {
             </Card>
           )
         })}
-      </div>
+      </div>}
 
-      <Card className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      {convened && <Card className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <div>
           <p className="flex items-center gap-2 text-[13px] text-ink-3"><Gavel size={15} /> Investment committee</p>
           <p className="mt-3 text-[13px] text-ink-3">Its vote</p>
@@ -160,9 +162,9 @@ export default function Council() {
             {saved && <Link to="/app/reports"><Button variant="ghost">Open report</Button></Link>}
           </div>
         </div>
-      </Card>
+      </Card>}
 
-      <DecisionReport report={report?.data} withAgents={report?.withAgents} />
+      {convened && <DecisionReport report={report?.data} withAgents={report?.withAgents} />}
     </div>
   )
 }
