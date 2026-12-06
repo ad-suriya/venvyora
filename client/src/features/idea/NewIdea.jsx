@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, Loader2, Check, Sparkles } from 'lucide-react'
 import { Card, Button, Badge, Segmented, cx } from '@/components/ui/index.jsx'
@@ -38,7 +38,9 @@ export default function NewIdea() {
   const [review, setReview] = useState(null) // { template, ai, meta } while the founder checks what the AI understood
   const [answers, setAnswers] = useState({})
 
-  const openSample = (t) => { create(fromTemplate(t)); nav('/app') }
+  // one click, one idea: a quick double click would otherwise save the same sample twice
+  const opening = useRef(false)
+  const openSample = (t) => { if (opening.current) return; opening.current = true; create(fromTemplate(t)); nav('/app') }
 
   async function draft(e) {
     e.preventDefault()

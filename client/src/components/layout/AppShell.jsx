@@ -1,11 +1,14 @@
 import { Suspense, useEffect, useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { Bell, Inbox, Menu, Plus, RefreshCw, Lightbulb, ChevronDown } from 'lucide-react'
 import Sidebar from './Sidebar.jsx'
 import { titleFor } from '../../features/registry.js'
 import { Circle } from '../ui/index.jsx'
 import { useAuth } from '../../lib/auth.jsx'
 import { useVenture, pct } from '../../lib/venture.jsx'
+
+// screens that work with no idea yet; every other screen needs one, so a user with no ideas is sent to New idea
+const NO_IDEA_OK = ['/app/new', '/app/settings']
 
 function Pill({ children, className = '' }) {
   return <div className={'flex h-12 items-center gap-2.5 rounded-full bg-sheet pl-1.5 pr-4 shadow-[0_0_0_1px_var(--color-rule)] ' + className}>{children}</div>
@@ -70,7 +73,7 @@ export default function AppShell() {
 
           <div className="print-reset min-h-0 flex-1 overflow-y-auto px-1 pb-3 sm:px-3">
             <Suspense fallback={<div className="grid h-40 place-items-center text-[13px] text-ink-3">Loading…</div>}>
-              <Outlet />
+              {!venture && !NO_IDEA_OK.some((p) => pathname.startsWith(p)) ? <Navigate to="/app/new" replace /> : <Outlet />}
             </Suspense>
           </div>
         </main>

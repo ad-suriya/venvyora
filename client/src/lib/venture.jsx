@@ -15,7 +15,8 @@ import { api } from './api.js'
  *   Demo mode  → localStorage (per browser)
  *   Supabase   → /api/data/ventures (table from supabase/migrations/001_ventures.sql, RLS: only this user's rows).
  *                Edits are saved a moment after they stop, so dragging a slider is one write, not hundreds.
- *                On a user's first sign-in, ideas already in this browser are moved up to their account.
+ *                Ideas left in this browser are never uploaded: on sign-in they are cleared. A new account starts with no ideas
+ *                (AppShell sends it to New idea); only demo mode starts from a sample.
  *                If the table is missing or the API is down, it falls back to localStorage and says so.
  */
 const Ctx = createContext(null)
@@ -58,18 +59,14 @@ export function VentureProvider({ children }) {
     ;(async () => {
       try {
         let list = (await api('/data/ventures?limit=500&order=updated_at')).map(fromDb)
-        if (!list.length) {
-          // first sign-in: carry over ideas made in this browser, else start from the sample
-          list = loadLocal() || sample()
-          await api('/data/ventures', { method: 'POST', body: list.map((v) => ({ id: v.id, ...row(v) })) })
-          localStorage.removeItem(LS)
-        }
+        // signed in: the account is the only store. Ideas left in this browser are dropped, never uploaded.
+        localStorage.removeItem(LS)
         if (alive) setVentures(list)
       } catch (e) {
         remote.current = false
         if (alive) {
           setSyncError(`Ideas are saved in this browser only (${e.message}). Run supabase/migrations/001_ventures.sql and check the API, then reload.`)
-          setVentures(loadLocal() || sample())
+          setVentures(loadLocal() || [])
         }
       }
       if (alive) setReady(true)
@@ -136,8 +133,9 @@ export function VentureProvider({ children }) {
     if (fresh.current.has(id)) fresh.current.delete(id)
     else if (remote.current) api(path(id), { method: 'DELETE' }).catch((e) => setSyncError(`Could not delete the idea (${e.message}). Reload and try again.`))
     const rest = latest.current.filter((v) => v.id !== id)
-    const next = rest.length ? rest : sample()
-    if (!rest.length) markNew(next[0].id)
+    // demo keeps one sample so the screens have something to show; a signed-in user goes back to an empty list (New idea)
+    const next = rest.length || !isDemo ? rest : sample()
+    if (!rest.length && isDemo) markNew(next[0].id)
     setVentures(next)
   }, [])
 
