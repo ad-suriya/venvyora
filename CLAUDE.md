@@ -38,7 +38,7 @@ rename or "clean up" anything outside your folders.
 - Tokens only (`bg-ink`, `text-ink-3`, `border-rule`, `text-up`…). **No raw hex, no new colours, no gradients, no emoji.**
 - Black is the only accent. Green = money in / good, amber = review, red = wrong. Nothing else is coloured.
 - At most one `InkCard` (black hero card) per screen.
-- Every number: `num` class, Indian grouping via `inr()`, a unit. Never invent a number — data or labelled sample.
+- Every number: `num` class, Indian grouping via `lakh()` or `toLocaleString('en-IN')`, a unit. Never invent a number — data or labelled sample.
 - Copy: short, plain, specific. Errors say what to do next.
 - Every screen has an empty state and works (or says clearly what key/service it needs) when the API or ML is down.
 

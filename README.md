@@ -127,7 +127,7 @@ Still open: the Bayesian update in engine v2 is not yet wired to the Validation 
 4. Open http://localhost:5173 and sign in with **`demo` / `demo123`**, or create an account.
 
 **Easiest:** double-click `start-all.bat`. It sets everything up on first run, then starts all three services.
-Frontend only: double-click `start-frontend.bat`. Imports still work, because they run in the browser.
+Frontend only: double-click `start-frontend.bat`. The simulation still works, because it runs in the browser.
 Mac/Linux: `npm run setup`, create `ml-service/.venv` and `pip install -r requirements.txt`, then `npm run dev:noml` + `npm run dev:ml:unix`.
 
 Check what's connected at **Settings → System status** in the app.
@@ -153,9 +153,6 @@ Check what's connected at **Settings → System status** in the app.
 | System status | `/app/settings` | Live check of frontend, API, DB, LLMs, ML | — |
 | Design system | `/app/design` | Live token and component reference | ✅ |
 
-Finance-tracker screens from the base build (Import, Transactions, Scan receipt) are switched off with `disabled: true`
-in their `index.js`; delete the line to bring one back.
-
 **Engine** (`client/src/lib/sim/`): `engine.js` (monthly model, Monte Carlo, scenarios, sensitivity, decision map, Evidence Score),
 `templates.js` (assumption catalogue, 3 sample startups, experiment library), `explain.js` (plain-language verdicts),
 `context.js` (the JSON every AI call is grounded in). State lives in `client/src/lib/venture.jsx` (`useVenture()`).
@@ -173,15 +170,14 @@ The Python engine will implement the same contract.
   `/api/ml/*` (proxy), `/api/data/<table>` (CRUD on allowed tables, row-level security enforced), rate limit on AI.
 - **Database** (`supabase/schema.sql`): profiles (auto-created on sign-up), accounts, transactions, goals, ai_logs,
   chat_messages, all with row-level security, plus realtime on transactions.
-- **Fallbacks**: if the API or ML service is down, parsing, categorising and fraud rules run in the browser
-  (`client/src/lib/localml.js`). The import screen shows which engine did each step.
+- **Fallbacks**: the simulation runs in the browser, so it keeps working when the AI or ML service is down.
+  Screens that use AI show a version written from the simulation figures or sample data instead.
 
 **Demo data**
 
 - `ml-service/scripts/generate_transactions.py` → ~960 Indian-style transactions over 6 months (UPI, salary, EMI,
   SIP, bills) with **10 planted frauds**, plus `*_answers.csv` as the answer key. Our detector catches all 10 with
   no false alarms. Options: `--months`, `--seed`, `--out`.
-- `client/public/samples/` → the same statement (used by "Use the sample statement") and a GST restaurant receipt.
 
 ---
 
@@ -192,7 +188,7 @@ Browser (React, :5173) ──/api + JWT──► Express API (:5000) ──► S
         │                                   ├──► ML service (FastAPI, :8000)
         │ sign-in (supabase-js)             └──► LLM providers via router (Groq, Gemini, Claude…)
         └──► Supabase Auth
-        └ if API/ML down ─► in-browser fallback (lib/localml.js)
+        └ simulation engine runs in the browser (lib/sim/)
 ```
 
 The browser never sees a secret key. In development, Vite forwards `/api` to port 5000, so there's no CORS setup.
@@ -216,7 +212,7 @@ supabase/
 CLAUDE.md               ← rules every Claude session follows
 ```
 
-Current client features: `overview` · `idea` · `assumptions` · `simulate` · `risks` · `validate` · `assistant` · `reports` · `status` · `design` (`import`, `transactions` and `scan` from the base build are switched off).
+Current client features: `overview` · `idea` · `assumptions` · `simulate` · `strategies` · `risks` · `panel` · `validate` · `council` · `reports` · `status` · `design`.
 
 ## Adding a feature (~30 min to scaffold, no shared file edited)
 
@@ -242,5 +238,4 @@ Current client features: `overview` · `idea` · `assumptions` · `simulate` · 
 - Dashboard timeline, cash flow and accounts panel still show sample data.
 - "Forgot password" only shows a message.
 - Demo-mode data stays in one browser and doesn't move to Supabase.
-- The receipt scanner reads images only (screenshot a PDF page).
 - The mobile layout works but hasn't been polished below 400 px.
