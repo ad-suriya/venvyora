@@ -87,7 +87,7 @@ Engine **v2** (`client/src/features/simulate/engine/`) is the default: Bass adop
 ## Built after the PS review
 
 - **Strategies:** six presets (lean launch, balanced, aggressive marketing, premium, value, raise at month 6) on the same futures, Downturn / Base / Boom markets, and a recommended plan (the safest one that still grows; the fundraise is never recommended).
-- **Customer panel:** a persona library answers four Van Westendorp price questions before seeing your price; the acceptable range can be applied to the price assumption.
+- **Customer panel:** AI buyers built from sourced audience data answer four Van Westendorp price questions before seeing your price (food delivery, healthy snacks, clinic and lab software only); the acceptable range can be applied to the price assumption.
 - **AI Council:** four analysts (Executioner, Customer Microscope, Positioning Forge, Pricing Adversary) and an investment-committee judge whose verdict can never beat the engine's.
 - **Overview:** verdict incl. **Unproven** (high survival, low evidence), P10 / P50 / P90, monthly burn, startup vs running costs, what runs out first, why futures die.
 - **Landing:** a 3D WebGL2 ledger of simulated futures behind the whole page, moved by scroll and by section.
@@ -141,7 +141,7 @@ Check what's connected at **Settings → System status** in the app.
 | Landing | `/` | "Test the idea, *before the money.*" 3D futures ledger behind the page, live mini-app, scroll story (Describe → Source → Stress → Validate), feature bento | ✅ |
 | Login | `/login` | Username + password; the left panel streams simulated futures | ✅ demo accounts |
 | Overview | `/app` | Outcome class (Fragile / Unproven / Viable / Resilient), survival %, cash fan chart with P10/P50/P90, three futures, Evidence Score, monthly burn, where the money goes, what runs out first | ✅ |
-| Customer panel | `/app/panel` | Sample persona panel answers four Van Westendorp price questions before seeing your price → acceptable range, optimal price, try share → apply to the price assumption | ✅ |
+| Customer panel | `/app/panel` | AI buyer panel answers four Van Westendorp price questions before seeing your price → acceptable range, optimal price, buy rate → apply to the price assumption | ✅ |
 | New idea | `/app/new` | Describe the idea → AI drafts every assumption as a range → "Here's what I understood" card (your numbers in your words, benchmark links, up to two questions) · or open a sample startup | ✅ (sample fallback, questions still asked) |
 | Assumptions | `/app/assumptions` | Editable low / likely / high, source (You · AI guess · Benchmark · Tested · Sample), how much each drives the outcome | ✅ |
 | Simulator | `/app/simulate` | Price, marketing and capital sliders; stress lab (9 shocks); cash range, survival curve, three futures; decision map; recommendations | ✅ |
@@ -232,7 +232,7 @@ Current client features: `overview` · `idea` · `assumptions` · `simulate` · 
 
 ## Known gaps
 
-- The AI buyer panel is switched off until its audience profiles have sourced figures; the sample panel works.
+- The customer panel has sourced buyers only for food delivery, healthy snacks, and clinic and lab software; other ideas are pointed to a real price test.
 - Benchmark packs cover the three sample business types; other ideas get AI estimates, labelled as guesses.
 
 - Dashboard timeline, cash flow and accounts panel still show sample data.

@@ -2,19 +2,18 @@ import { useState } from 'react'
 import { Check, Loader2, Sparkles } from 'lucide-react'
 import { Card, CardHead, Badge, Button } from '@/components/ui/index.jsx'
 import { useVenture, pct } from '@/lib/venture.jsx'
-import { buyerPanel, modelContext, modelTemplate } from '../model-api/api.js'
-import { AI_PANEL_NOTE_PREFIX, aiPanelNote } from '../model-api/adapters.js'
-
-/** On: server/src/features/model/audiences/*.json carry sourced figures (kitchen 4/4, d2c 2/3, saas 2/3); unsourced profiles are skipped by the server. */
-const AUDIENCES_SOURCED = true
+import { buyerPanel, modelContext } from '../model-api/api.js'
+import { aiPanelNote } from '../model-api/adapters.js'
+import { hidePrices, rangeForAssumption } from './audience.js'
 
 const rupee = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`
 
 /**
  * The server's AI buyer panel (POST /api/model/panel): synthetic buyers built in code from sourced audience profiles and
- * interviewed by a model, price questions first. It is skipped, with the reason, until the audience profiles are sourced.
+ * interviewed by a model, price questions first. `audience` comes from audienceFor(); the parent keys this by venture, so one
+ * idea's result can never be applied to another.
  */
-export default function AiPanel() {
+export default function AiPanel({ audience }) {
   const { venture, results, update } = useVenture()
   const [busy, setBusy] = useState(false)
   const [panel, setPanel] = useState(null)
@@ -22,25 +21,29 @@ export default function AiPanel() {
   if (!venture || !results) return null
 
   const priceA = venture.assumptions.find((a) => a.key === 'price')
-  const applied = priceA?.note?.startsWith(AI_PANEL_NOTE_PREFIX)
+  const applied = panel?.status === 'ok' && priceA?.note === aiPanelNote(panel)
 
   async function run() {
     setBusy(true); setError(''); setPanel(null)
-    try { setPanel(await buyerPanel(modelContext(venture, results), modelTemplate(venture))) } catch { setError('The server or the AI is not available. The sample panel above still works.') }
+    try {
+      const ctx = modelContext(venture, results)
+      ctx.idea = { ...ctx.idea, pitch: hidePrices(ctx.idea.pitch) }
+      setPanel(await buyerPanel(ctx, audience.template))
+    } catch { setError('The panel could not run. Check the server and AI key in Settings, then try again.') }
     setBusy(false)
   }
   const apply = () => update((v) => ({
-    assumptions: v.assumptions.map((a) => (a.key === 'price' ? { ...a, low: Math.round(panel.low), likely: Math.round(Math.min(Math.max(a.likely, panel.low), panel.high)), high: Math.round(panel.high), source: 'ai', note: aiPanelNote(panel) } : a)),
+    assumptions: v.assumptions.map((a) => (a.key === 'price' ? { ...a, ...rangeForAssumption(panel, a.likely, v.levers.priceMult ?? 1), source: 'ai', note: aiPanelNote(panel) } : a)),
   }))
 
   return (
     <Card as="section" aria-labelledby="ai-panel-title">
-      <CardHead title="AI buyer panel" meta="Built in code from sourced audience profiles, interviewed by an AI. Price questions come before your price is shown.">
-        <Button size="sm" variant="white" onClick={run} disabled={busy || !AUDIENCES_SOURCED}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />} {panel ? 'Run again' : 'Run the AI panel'}</Button>
+      <CardHead title="AI buyer panel" meta={`Buyers for this idea: ${audience.label}.`}>
+        <Button size="sm" variant="white" onClick={run} disabled={busy}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />} {panel ? 'Run again' : 'Run the AI panel'}</Button>
       </CardHead>
       <h2 id="ai-panel-title" className="sr-only">AI buyer panel</h2>
       {error && <p role="alert" className="text-[13px] text-down">{error}</p>}
-      {!panel && !error && <p className="text-[13px] text-ink-3">{AUDIENCES_SOURCED ? 'Not run yet. This needs an AI key on the server.' : 'Not available yet: the audience profiles behind it still need sourced figures, so it would only invent buyers. Use the sample panel above, labelled synthetic, and a real pre-order test.'}</p>}
+      {!panel && !error && <p role="status" className="text-[13px] text-ink-3">{busy ? 'Interviewing buyers. This can take a few minutes.' : 'Not run yet. This needs the server and an AI key.'}</p>}
 
       {panel?.status === 'skipped' && (
         <div role="status" className="rounded-[14px] bg-wash p-3.5 text-[13.5px]">
@@ -59,7 +62,7 @@ export default function AiPanel() {
           </dl>
           <p className="text-[13.5px] text-ink-2">
             {panel.valid} of {panel.seats} interviews passed the checks. Your price, {rupee(panel.founderPriceInr)}, is {panel.priceInsideRange ? 'inside' : 'outside'} the acceptable range.
-            About <span className="num">{pct(panel.trialShare)}</span> of your reachable market would ever try it (a weak prior, tagged as an AI guess).
+            About <span className="num">{pct(panel.trialShare)}</span> of your reachable market would ever try it (a weak AI guess; the simulation does not use it).
           </p>
           <table className="w-full text-left text-[13px]">
             <caption className="sr-only">Buyer panel results by audience profile</caption>
