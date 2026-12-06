@@ -118,6 +118,36 @@ export const TEMPLATES = [
       A('startupCost', 200000, 300000, 400000, 'user', 'Build-out before launch.'),
     ],
   },
+  {
+    // the cautionary sample: thin baskets, costly riders and a ₹6L/month dark store. It does not survive.
+    id: 'quick',
+    kind: 'Local B2C',
+    name: '10-minute grocery delivery',
+    city: 'Madurai',
+    oneLiner: 'Groceries in 10 minutes from one dark store, small baskets, free delivery.',
+    unit: 'order',
+    paymentLag: 0,
+    elasticity: 1.8,
+    levers: { priceMult: 1, marketing: 300000, capital: 3000000 },
+    competitors: [
+      { name: 'Blinkit, Zepto, Instamart', note: 'Deep-pocketed, already discounting in nearby cities.' },
+      { name: 'Neighbourhood kirana', note: 'Delivers free on WhatsApp, gives credit, knows every customer.' },
+      { name: 'Weekly supermarket run', note: 'Cheaper per item; most families still shop this way.' },
+    ],
+    assumptions: [
+      A('price', 300, 380, 450, 'sample', 'Average basket. Small-city orders are small.'),
+      A('unitCost', 330, 350, 380, 'sample', 'Goods at near-MRP margins plus a rider for every order.'),
+      A('platformFee', 0.02, 0.02, 0.03, 'benchmark', 'Payment gateway; many orders are cash on delivery.'),
+      A('ordersPerCustomer', 2, 3, 4, 'ai', 'Top-ups between monthly supermarket trips.'),
+      A('cac', 400, 600, 900, 'ai', 'First-order discounts to pull people from their kirana.'),
+      A('churn', 0.18, 0.25, 0.35, 'ai', 'Customers leave once the discounts stop.'),
+      A('referral', 0.002, 0.005, 0.01, 'ai', 'Little to talk about once the novelty wears off.'),
+      A('marketSize', 8000, 15000, 25000, 'ai', 'Households within 3 km of one dark store.'),
+      A('capacity', 6000, 9000, 12000, 'user', 'Orders a month with 8 riders.'),
+      A('fixedCosts', 500000, 600000, 700000, 'user', 'Dark store rent, 8 riders, pickers, a manager.'),
+      A('startupCost', 2000000, 2500000, 3000000, 'user', 'Store fit-out, cold storage, first stock.'),
+    ],
+  },
 ]
 
 /** Cheap, real experiments for each assumption. The founder enters the result; the range narrows. */

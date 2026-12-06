@@ -89,7 +89,7 @@ test('flag ON: every function in next.js that the screens call still works on to
   for (const v of ventures()) {
     const results = facade.analyse(v, { runs: 500 })
     const verdict = verdictOf(results)
-    assert.ok(['Rethink', 'Risky', 'Unproven', 'Viable'].includes(verdict.id))
+    assert.ok(['Fragile', 'Unproven', 'Viable', 'Resilient'].includes(verdict.id), verdict.id) // the outcome classes in classify.js
     const strategies = compareStrategies(v)
     assert.equal(strategies.rows.length, 6)
     assert.ok(strategies.rows.every((r) => finite(r.survival) && finite(r.cash36)))
