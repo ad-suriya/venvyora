@@ -41,7 +41,7 @@ function useFeed() {
 }
 
 export default function Login() {
-  const { user, demo, signIn, signUp } = useAuth()
+  const { user, signIn, signUp } = useAuth()
   const [params, setParams] = useSearchParams()
   const nav = useNavigate()
   const loc = useLocation()
@@ -159,7 +159,7 @@ export default function Login() {
           <form ref={formRef} onSubmit={submit} noValidate className="lg-form">
             {mode === 'signup' && (
               <Field label="Full name" error={show_('name') && errs.name}>
-                <input autoComplete="name" placeholder="Hritik Sabarish" value={form.name} onChange={set('name')} onBlur={blur('name')} />
+                <input autoComplete="name" placeholder="Suriya" value={form.name} onChange={set('name')} onBlur={blur('name')} />
               </Field>
             )}
 
@@ -216,7 +216,7 @@ export default function Login() {
             </button>
           </form>
 
-          {demo && (
+          {mode === 'signin' && (
             <button type="button" className="lg-demo" onClick={fillDemo}>
               <span>Demo account</span>
               <code>demo</code> / <code>demo123</code>
