@@ -12,8 +12,6 @@ cheap experiments turn guesses into facts and raise the **Evidence Score**. Web 
 
 **Rule:** the AI drafts, researches and explains. It never produces a number that skips the assumption sheet.
 
-Full product and build plan: [`docs/Venvyora_PS3_Product_and_Build_Plan_v2.pdf`](docs/Venvyora_PS3_Product_and_Build_Plan_v2.pdf) · System design: [`docs/system-design.png`](docs/system-design.png)
-
 > **The problem.** Most founders find out their idea doesn't work after the money is spent. A spreadsheet gives one
 > forecast, and that forecast is always wrong. Venvyora shows the whole range of futures, what decides between them,
 > and the cheapest test that would tell you which future you're in.
@@ -93,7 +91,7 @@ Engine **v2** (`client/src/features/simulate/engine/`) is the default: Bass adop
 - **AI Council:** four analysts (Executioner, Customer Microscope, Positioning Forge, Pricing Adversary) and an investment-committee judge whose verdict can never beat the engine's.
 - **Overview:** verdict incl. **Unproven** (high survival, low evidence), P10 / P50 / P90, monthly burn, startup vs running costs, what runs out first, why futures die.
 - **Landing:** a 3D WebGL2 ledger of simulated futures behind the whole page, moved by scroll and by section.
-- New-feature figures come from `client/src/lib/sim/next.js` (contract in [`docs/features/next.md`](docs/features/next.md)); the engine owners replace its internals without changing the screens.
+- New-feature figures come from `client/src/lib/sim/next.js`; the engine owners replace its internals without changing the screens.
 
 Added in the integrator pass (branch `hritik`, Dec 5):
 
@@ -111,7 +109,6 @@ Still open: the Bayesian update in engine v2 is not yet wired to the Validation 
 | [`DESIGN.md`](DESIGN.md) | Design system: tokens, type, components, screen notes, rules |
 | [`SETUP_AND_DEPLOY.md`](SETUP_AND_DEPLOY.md) | Supabase + API keys, GitHub, Vercel + Render, demo-day checks |
 | [`CLAUDE.md`](CLAUDE.md) | Rules for the Claude sessions (read automatically by Claude Code) |
-| [`docs/features/`](docs/features/) | One brief per feature; start from `_TEMPLATE.md` |
 
 ---
 
@@ -162,7 +159,7 @@ in their `index.js`; delete the line to bring one back.
 **Engine** (`client/src/lib/sim/`): `engine.js` (monthly model, Monte Carlo, scenarios, sensitivity, decision map, Evidence Score),
 `templates.js` (assumption catalogue, 3 sample startups, experiment library), `explain.js` (plain-language verdicts),
 `context.js` (the JSON every AI call is grounded in). State lives in `client/src/lib/venture.jsx` (`useVenture()`).
-The Python engine will implement the same contract — see [`docs/features/engine.md`](docs/features/engine.md).
+The Python engine will implement the same contract.
 
 **Backend**
 
@@ -216,7 +213,6 @@ ml-service/app/
   main.py               ← core ML endpoints (parse-csv, categorize, anomaly, forecast, risk-score, summary)
 supabase/
   schema.sql            ← core tables; migrations/NNN_<feature>.sql for each feature (add-only)
-docs/features/          ← one brief per feature (_TEMPLATE.md)
 CLAUDE.md               ← rules every Claude session follows
 ```
 
@@ -224,7 +220,7 @@ Current client features: `overview` · `idea` · `assumptions` · `simulate` · 
 
 ## Adding a feature (~30 min to scaffold, no shared file edited)
 
-1. Write `docs/features/<id>.md` from `_TEMPLATE.md` (goal, demo path, API contract, tables).
+1. Agree the goal, demo path, API contract and tables.
 2. `cp -r client/src/features/_example client/src/features/<id>`, edit its `index.js` (id, path, label, icon, order), delete `disabled`. It appears in the menu.
 3. API: `cp -r server/src/features/_example server/src/features/<id>` → routes at `/api/<id>/...`.
 4. ML: copy `ml-service/app/features/_example.py` to `<id>.py` → `/api/ml/<id>/...`.
