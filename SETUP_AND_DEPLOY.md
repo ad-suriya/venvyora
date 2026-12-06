@@ -8,11 +8,11 @@ Settings → **System status** in the app tells you exactly what's still missing
 ## A. Keys and services (≈15 min)
 
 1. **Supabase** → https://supabase.com/dashboard → New project (region: Mumbai).
-   - SQL Editor → paste `supabase/schema.sql` → Run. Safe to run again later.
+   - SQL Editor → paste `supabase/schema.sql` → Run, then do the same with `supabase/migrations/001_ventures.sql` (stores saved ideas).
    - Authentication → Sign In / Providers → Email: **turn off "Confirm email"** (usernames use a hidden email, so confirmation mails can't arrive).
    - Project Settings → API → copy **Project URL**, **anon key**, **service_role key**.
 2. **Groq** → https://console.groq.com/keys → create key (free, fast).
-3. **Gemini** → https://aistudio.google.com/apikey → create key (free tier; this one reads receipts).
+3. **Gemini** → https://aistudio.google.com/apikey → create key (free tier; runs the AI Council and idea drafts).
 4. Fill the env files (copy from the `.env.example` next to each):
 
    `client\.env`
@@ -30,7 +30,7 @@ Settings → **System status** in the app tells you exactly what's still missing
    ```
 5. Run `setup.bat` once (installs Node + Python packages), then `npm run dev` from the `venvyora` folder.
 6. Open http://localhost:5173 → sign up → **Settings → System status**. Every row should be green. Press **Send a test prompt**.
-7. **Import → Use the sample statement**. Expect 961 rows, 10 flagged, every step marked "ML service".
+7. **New idea** → open a sample startup. Overview should show its survival % and cash chart. Then open **AI Council → Convene with AI** to check the live agents.
 
 Model IDs checked on Dec 5 2026: Groq `openai/gpt-oss-120b` and `openai/gpt-oss-20b` are live (`llama-3.3-70b-versatile` was retired);
 Gemini `gemini-3.6-flash` is the stable Flash. Change any of them in `server\.env` (`LLM_ROUTE_*`) without touching code.
@@ -44,7 +44,7 @@ gh repo create midnight-syntax/venvyora --private --source . --push     # or cre
 ```
 `.env` files are git-ignored — share keys over DM, never commit them.
 
-**Team flow for the day:** everyone branches from `main` (`feat/import-ui`, `feat/ml-score` …), pushes often,
+**Team flow for the day:** everyone branches from `main` (`feat/council`, `feat/panel` …), pushes often,
 one person merges. Pull `main` before starting anything new. Don't share one branch.
 
 ## C. Deploy dry run (≈20 min, do it today so tonight is a redeploy)
@@ -72,19 +72,9 @@ one person merges. Pull `main` before starting anything new. Don't share one bra
 
 ---
 
-## What's built (PS-agnostic)
+## What's built
 
-| Screen | What it does | Works without keys? |
-|---|---|---|
-| Import | CSV → parse → categorise → AI fixes unclear rows → anomaly check → save | Yes (in-browser fallback, no AI step) |
-| Transactions | Filter, search, flagged reasons, export CSV | Yes |
-| Scan receipt | Photo → vendor, date, GSTIN, tax, line items → editable → save | Needs `GEMINI_API_KEY` |
-| Assistant | Streams answers grounded in your imported figures | Needs one LLM key |
-| Reports | A4 report, charts, flagged table, summary; **Download PDF** = browser print → Save as PDF | Yes (AI rewrite needs a key) |
-| System status | Live check of frontend, API, DB, LLMs, ML + test prompt | — |
-
-Sample data: `ml-service/scripts/generate_transactions.py` (`--months`, `--seed`, `--out`).
-It writes the statement plus `*_answers.csv` listing the 10 planted anomalies, so you can show the detector catches all of them.
+The screens, and what works without keys, are listed in [README.md](README.md#whats-built).
 
 ## D. Deploy on Google Cloud (Cloud Run)
 
