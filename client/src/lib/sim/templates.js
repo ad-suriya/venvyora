@@ -18,7 +18,6 @@ export const CATALOG = {
   fixedCosts:       { label: 'Fixed costs', unit: '₹', per: 'month', better: 'low', hint: 'Rent, salaries, software, utilities.' },
   startupCost:      { label: 'Launch cost', unit: '₹', better: 'low', hint: 'One-time: setup, equipment, deposits, first inventory.' },
 }
-export const ORDER = Object.keys(CATALOG)
 
 const A = (key, low, likely, high, source, note) => ({ key, ...CATALOG[key], low, likely, high, source, note })
 

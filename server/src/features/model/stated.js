@@ -12,7 +12,6 @@
 import { LIMITS } from './benchmarks.js'
 
 /** Keys a founder can state besides the assumption keys: they become the plan's capital and marketing. */
-export const PLAN_KEYS = ['capital', 'marketing']
 const PLAN_LIMITS = { capital: [1000, 1_000_000_000], marketing: [0, 100_000_000] }
 
 const squash = (s) => String(s ?? '').toLowerCase().replace(/[‘’“”"']/g, '').replace(/\s+/g, ' ').trim()

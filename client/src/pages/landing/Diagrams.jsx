@@ -62,29 +62,6 @@ export function StressViz() {
   )
 }
 
-export function RouterViz() {
-  const ps = ['Groq', 'Gemini', 'Claude', 'Local']
-  return (
-    <div className="vy-viz vy-viz--route">
-      {ps.map((p, i) => (
-        <span key={p} className={i === 0 ? 'down' : i === 1 ? 'on' : ''}>
-          <i />{p}<small>{i === 0 ? 'timed out' : i === 1 ? 'answered · 410 ms' : 'standby'}</small>
-        </span>
-      ))}
-    </div>
-  )
-}
-
-export function PrivacyViz() {
-  return (
-    <div className="vy-viz vy-viz--rows">
-      {['your rows', 'your rows', 'not yours', 'your rows'].map((r, i) => (
-        <span key={i} className={r === 'not yours' ? 'off' : ''}>{r === 'not yours' ? 'hidden by row-level security' : 'visible to you'}</span>
-      ))}
-    </div>
-  )
-}
-
 export function StrategyViz() {
   // six plans on the same futures; the pick is the safest one that still grows
   const s = [['Lean launch', 47], ['Balanced', 67], ['Aggressive', 72], ['Premium', 66], ['Value', 50], ['Raise at M6', 79]]

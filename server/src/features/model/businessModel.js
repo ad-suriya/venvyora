@@ -12,14 +12,11 @@
  */
 import { z } from 'zod'
 
-/** The assumption keys of client/src/lib/sim/templates.js (CATALOG), with the unit each is measured in. */
+/** The assumption keys of client/src/lib/sim/templates.js (CATALOG). */
 export const ASSUMPTION_KEYS = ['price', 'unitCost', 'platformFee', 'ordersPerCustomer', 'cac', 'churn', 'referral', 'marketSize', 'capacity', 'fixedCosts', 'startupCost']
-export const UNITS = { price: '₹', unitCost: '₹', platformFee: '%', ordersPerCustomer: '×', cac: '₹', churn: '%', referral: '%', marketSize: '#', capacity: '#', fixedCosts: '₹', startupCost: '₹' }
 
 export const CLIENT_SOURCES = ['user', 'ai', 'benchmark', 'test', 'sample']
 export const PLAN_SOURCES = ['your_input', 'ai_guess', 'benchmark', 'evidence', 'sample']
-/** Plan tag -> the client tag the screens already render (client/src/lib/sim/templates.js SOURCES). */
-export const TO_CLIENT_SOURCE = { your_input: 'user', ai_guess: 'ai', benchmark: 'benchmark', evidence: 'test', sample: 'sample' }
 
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 
@@ -50,5 +47,4 @@ export const Competitor = z.object({
   confirm: z.boolean().optional(),
 })
 
-export const CLIENT_VERDICTS = ['Viable', 'Unproven', 'Risky', 'Rethink']
 export { OUTCOME_CLASSES } from './validate.js'
