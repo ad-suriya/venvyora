@@ -13,6 +13,7 @@ REGION="${REGION:-asia-south1}"           # Mumbai, same region as Vertex AI
 SERVICE="${SERVICE:-venvyora-api}"
 WEB_SERVICE="${WEB_SERVICE:-venvyora-web}"
 MIN_INSTANCES="${MIN_INSTANCES:-1}"       # 1 = no cold start during a demo (small always-on cost); 0 = free when idle
+EXTRA_ORIGINS="${EXTRA_ORIGINS:-https://venvyora.vercel.app}"  # other sites allowed to call the API (comma-separated): the Vercel web app
 SA_NAME="venvyora-api"
 SA="$SA_NAME@$PROJECT.iam.gserviceaccount.com"
 
@@ -93,7 +94,7 @@ SITE="$(gcloud run services describe "$WEB_SERVICE" --region "$REGION" --project
 
 say "7/7 Allow the site to call the API (CORS)"
 gcloud run services update "$SERVICE" --region "$REGION" --project "$PROJECT" --quiet \
-  --update-env-vars "^@^CLIENT_ORIGIN=$SITE,http://localhost:5173"
+  --update-env-vars "^@^CLIENT_ORIGIN=$SITE,${EXTRA_ORIGINS:+$EXTRA_ORIGINS,}http://localhost:5173"
 
 say "Done"
 echo "  Site: $SITE"
